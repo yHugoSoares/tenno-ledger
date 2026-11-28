@@ -1,6 +1,6 @@
 # Tenno Ledger Helper
 
-An optional browser extension for Chrome / Edge / Brave / Opera and Firefox. It removes the copy/paste step from Tenno Ledger.
+An optional, unofficial browser extension for Chrome / Edge / Brave / Opera and Firefox. It removes the copy/paste step from Tenno Ledger.
 
 > Unofficial fan project. Not affiliated with, endorsed by, or sponsored by Digital Extremes.
 
@@ -9,7 +9,7 @@ It does two things:
 1. Reads the public `gid` cookie from `warframe.com`.
 2. Fetches the public profile JSON from `api.warframe.com`, which the page cannot read directly because of CORS.
 
-It does **not** read `session`, `remember-me`, or `XSRF` cookies, and it never sends anything to the Tenno Ledger server. There is no Tenno Ledger server.
+It never asks for a password and never reads `session`, `remember-me`, or `XSRF` cookies. The response goes only to the Tenno Ledger tab you enabled. It never sends anything to the Tenno Ledger server or to the developer. There is no Tenno Ledger server.
 
 ## What it can and cannot do
 
@@ -17,9 +17,9 @@ It does **not** read `session`, `remember-me`, or `XSRF` cookies, and it never s
 | --- | --- |
 | ✅ Skips the gid copy/paste | Reads only the public identifier, then the same public profile the site already uses. |
 | ✅ Works without CORS | The fetch runs in the extension background with host permission. |
-| ❌ Reads your inventory | Warframe's inventory endpoint needs a nonce held by the *running game client*, not a website login. A browser extension cannot get it. |
+| ❌ Reads your inventory | Warframe's inventory endpoint needs a nonce held by the *running game client*, not a website session. A browser extension cannot get it. |
 | ❌ Bypasses DE throttling | The request still comes from your IP. The app keeps its 12-hour cache. |
-| ❌ Logs in for you | You must already be logged in at `warframe.com` in the same browser profile. |
+| ❌ Asks for your password | It only reads the public `gid` from an existing `warframe.com` session. |
 
 ## Build the downloads
 
@@ -41,8 +41,8 @@ Both contain the same scripts. The only difference is `manifest.json`: Chrome us
 3. Open `chrome://extensions` (or `edge://extensions`, `brave://extensions`).
 4. Turn on **Developer mode**.
 5. Choose **Load unpacked** and select the unzipped folder.
-6. Open Tenno Ledger, click the helper icon in the toolbar, and choose **Enable on this site**.
-7. Log in at `warframe.com` in the same browser. Return to Tenno Ledger and press **Load my profile**.
+6. Open Tenno Ledger, click the helper icon in the toolbar, tick the consent box, and choose **Enable on this site**.
+7. Make sure you already have a `warframe.com` session in the same browser. Return to Tenno Ledger and press **Load my profile**.
 
 Chrome will warn that the extension is unpacked. That is expected; it is not on the Chrome Web Store.
 
@@ -51,14 +51,23 @@ Chrome will warn that the extension is unpacked. That is expected; it is not on 
 1. Download `tenno-ledger-helper-firefox.zip` and unzip it. Firefox 142 or newer is required.
 2. Open `about:debugging#/runtime/this-firefox`.
 3. Choose **Load Temporary Add-on** and select `manifest.json` in the unzipped folder.
-4. Open Tenno Ledger, click the helper icon, and choose **Enable on this site**.
-5. Log in at `warframe.com` in the same browser. Return to Tenno Ledger and press **Load my profile**.
+4. Open Tenno Ledger, click the helper icon, tick the consent box, and choose **Enable on this site**.
+5. Make sure you already have a `warframe.com` session in the same browser. Return to Tenno Ledger and press **Load my profile**.
 
 Temporary add-ons disappear when Firefox restarts. A permanent install must be signed through addons.mozilla.org, or loaded in a developer build with signature checks disabled. The source is here if you want to sign your own build.
 
+## Firefox data collection declaration
+
+Firefox's built-in consent prompt declares:
+
+- **Personally identifying information** — the public `gid` account identifier and the display name in the profile response.
+- **Website content** — the `gid` cookie value, the request and response, and the profile content.
+
+They are used only to fetch the profile from `api.warframe.com` and pass it to the Tenno Ledger tab you enabled. They are not sent to the developer.
+
 ## Permissions
 
-- **`cookies`** — reads only `gid` on `warframe.com`. The code never asks for any other cookie.
+- **`cookies`** — the browser grants cookie access for `warframe.com`. The code reads only `gid`; it never reads `session`, `remember-me`, or `XSRF`.
 - **`https://www.warframe.com/*`, `https://api.warframe.com/*`** — needed to read the cookie and fetch the public profile.
 - **`scripting`, `activeTab`** — injects the small bridge into the Tenno Ledger tab.
 - **Optional site access** — requested only when you click **Enable on this site**, and only for that origin. You can revoke it from the popup or from the browser's extension settings.
@@ -70,8 +79,8 @@ The helper stores nothing. It has no analytics, no remote configuration, and no 
 ## Remove it
 
 - Open the helper popup and choose **Disable on this site**, or
-- Chrome: open `chrome://extensions`, find **Tenno Ledger Helper**, and choose **Remove**.
-- Firefox: open `about:addons`, find **Tenno Ledger Helper**, and choose **Remove**.
+- Chrome: open `chrome://extensions`, find **Tenno Ledger Helper (Unofficial)**, and choose **Remove**.
+- Firefox: open `about:addons`, find **Tenno Ledger Helper (Unofficial)**, and choose **Remove**.
 
 ## Development
 

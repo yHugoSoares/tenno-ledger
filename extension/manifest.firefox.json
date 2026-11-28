@@ -1,14 +1,15 @@
 {
   "manifest_version": 3,
-  "name": "Tenno Ledger Helper",
-  "version": "0.1.0",
-  "description": "Load your public Warframe profile into Tenno Ledger without copy and paste. Reads only the public gid cookie.",
+  "name": "Tenno Ledger Helper (Unofficial)",
+  "version": "0.2.0",
+  "description": "Unofficial Tenno Ledger helper. Reads the public gid identifier and passes your public profile only to the tab you enable.",
+  "homepage_url": "https://github.com/yHugoSoares/tenno-ledger",
   "browser_specific_settings": {
     "gecko": {
-      "id": "tenno-ledger-helper@tenno-ledger.example",
+      "id": "tenno-ledger-helper@yhugosoares.github.io",
       "strict_min_version": "142.0",
       "data_collection_permissions": {
-        "required": ["none"]
+        "required": ["personallyIdentifyingInfo", "websiteContent"]
       }
     }
   },
@@ -23,7 +24,7 @@
     "scripts": ["background.js"]
   },
   "action": {
-    "default_title": "Tenno Ledger Helper",
+    "default_title": "Tenno Ledger Helper (Unofficial)",
     "default_popup": "popup.html",
     "default_icon": {
       "16": "icons/16.png",

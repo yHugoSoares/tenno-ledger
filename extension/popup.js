@@ -7,6 +7,8 @@ const statusEl = document.getElementById('status');
 const messageEl = document.getElementById('message');
 const enableButton = document.getElementById('enable');
 const disableButton = document.getElementById('disable');
+const consentEl = document.getElementById('consent');
+const consentRow = document.getElementById('consent-row');
 
 const state = {
   tabId: null,
@@ -32,7 +34,8 @@ function setView({ status, message, mode }) {
   messageEl.textContent = message;
   enableButton.hidden = mode !== 'enable';
   disableButton.hidden = mode !== 'disable';
-  enableButton.disabled = mode !== 'enable';
+  consentRow.hidden = mode !== 'enable';
+  enableButton.disabled = mode !== 'enable' || !consentEl.checked;
   disableButton.disabled = mode !== 'disable';
 }
 
@@ -59,7 +62,7 @@ async function isRegistered(scriptId) {
 }
 
 async function enableOnSite() {
-  if (!state.pattern) return;
+  if (!state.pattern || !consentEl.checked) return;
   enableButton.disabled = true;
 
   let granted = false;
@@ -110,9 +113,11 @@ async function enableOnSite() {
     // The script is registered for future loads either way.
   }
 
+  consentEl.checked = false;
   setView({
     status: 'Connected on this site',
-    message: 'Return to Tenno Ledger and press “Load my profile”. You must be logged in at warframe.com.',
+    message:
+      'Return to Tenno Ledger and press “Load my profile”. Requires an existing warframe.com session in this browser.',
     mode: 'disable',
   });
 }
@@ -191,7 +196,8 @@ async function initInner() {
   if (registered && permitted) {
     setView({
       status: 'Connected on this site',
-      message: 'Return to Tenno Ledger and press “Load my profile”. You must be logged in at warframe.com.',
+      message:
+        'Return to Tenno Ledger and press “Load my profile”. Requires an existing warframe.com session in this browser.',
       mode: 'disable',
     });
     return;
@@ -199,12 +205,16 @@ async function initInner() {
 
   setView({
     status: 'Ready on this site',
-    message: 'Enable the helper to load your public profile with one click. No session cookies are read.',
+    message:
+      'Enable the helper to load your public profile with one click. Requires an existing warframe.com session. No password is requested.',
     mode: 'enable',
   });
 }
 
 enableButton.addEventListener('click', () => void enableOnSite());
 disableButton.addEventListener('click', () => void disableOnSite());
+consentEl.addEventListener('change', () => {
+  if (!enableButton.hidden) enableButton.disabled = !consentEl.checked;
+});
 
 void init();

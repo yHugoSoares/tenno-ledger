@@ -1,6 +1,6 @@
 {
   "summary": {
-    "en-US": "Load your public Warframe profile into Tenno Ledger without copy/paste. Reads only the public gid cookie."
+    "en-US": "Unofficial companion for the Tenno Ledger Warframe mastery tracker. Reads only the public gid identifier and passes your public profile to the tab you enable."
   },
   "categories": ["games-entertainment"],
   "homepage": {

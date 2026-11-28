@@ -26,15 +26,16 @@ export function AboutPage() {
             receive profile data, gids, or any settings.
           </li>
           <li>
-            <strong>Profile data stays in your browser.</strong> Pasted text is parsed locally. A successful browser
-            fetch is cached in local storage for 12 hours.
+            <strong>Profile data is handled in your browser.</strong> Pasted text is parsed locally. A successful
+            browser fetch is cached in local storage for 12 hours. The only profile request goes directly from your
+            browser to Digital Extremes' public endpoint; nothing is sent to this site.
           </li>
           <li>
             <strong>Optional browser helper.</strong> If you install the helper extension, it reads only the public{' '}
             <code>gid</code> cookie on warframe.com and fetches the same public profile. It never reads{' '}
             <code>session</code>, <code>remember-me</code>, or <code>XSRF</code> cookies, stores nothing, and sends
             nothing to this site. It cannot read your inventory: that endpoint needs a nonce held by the running game
-            client, not a website login.
+            client, not a website session.
           </li>
           <li>
             <strong>Local storage holds:</strong> the trimmed profile (name, rank, XP per item, mission tags, intrinsic

@@ -37,7 +37,21 @@ not required; the copy/paste flow always works without it.
   be revoked from the helper popup or your browser's extension settings.
 
 The helper **cannot read your inventory**. Warframe's inventory endpoint requires a
-nonce held by the running game client, not a website login.
+nonce held by the running game client, not a website session.
+
+## Firefox data collection declaration
+
+Firefox shows a built-in data-collection consent prompt. The helper declares two
+categories because it handles that data outside the extension:
+
+- **Personally identifying information** — the public `gid` account identifier and the
+  display name in the profile response.
+- **Website content** — the `gid` cookie value, the request and response, and the profile
+  content.
+
+These are used only to fetch the public profile from `api.warframe.com` and pass it to
+the Tenno Ledger tab you enabled. They are not sent to the developer, stored by the
+helper, or shared with anyone else.
 
 ## Network requests
 
@@ -59,7 +73,9 @@ through Tenno Ledger.
 ## Data sharing
 
 Tenno Ledger does not sell, rent, or share personal data. There is no developer-side
-database to breach because profile data never leaves your browser.
+database to breach because profile data is never sent to the developer. When you ask
+for a profile, the request goes directly from your browser to Digital Extremes'
+public profile endpoint; the response is returned to your browser.
 
 ## Contact
 

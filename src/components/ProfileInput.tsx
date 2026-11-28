@@ -45,7 +45,7 @@ const FAILURE_TITLES: Record<FetchFailureKind | 'parse', string> = {
 
 const EXTENSION_FAILURE_TITLES: Record<ExtensionProfileFailureKind, string> = {
   'extension-missing': 'The browser helper is not connected',
-  'not-logged-in': 'Log in at warframe.com first',
+  'not-logged-in': 'No warframe.com session found',
   throttled: 'Digital Extremes is limiting requests',
   'not-found': 'No account matches your gid',
   upstream: 'The profile service returned an error',
@@ -172,7 +172,8 @@ export function ProfileInput({ onTryDemo, demoDisabled = false }: ProfileInputPr
             <div className="min-w-0">
               <p className="text-sm font-medium">Browser helper connected</p>
               <p className="mt-1 text-xs leading-5 text-muted">
-                Log in at warframe.com in this browser. Only the public gid cookie is read.
+                Unofficial companion. Requires an existing warframe.com session. Reads only the public gid
+                identifier and passes the profile to this tab. It never asks for your password.
               </p>
             </div>
             <Button onClick={() => void handleHelperFetch()} disabled={loading || cooldown > 0}>

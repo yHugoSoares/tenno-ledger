@@ -40,11 +40,37 @@ h1 {
   color: #9d968c;
 }
 
+.popup__unofficial {
+  margin: 12px 0 0;
+  font-size: 11px;
+  line-height: 1.4;
+  color: #b7aea2;
+}
+
 .popup__message {
-  margin: 14px 0 0;
+  margin: 10px 0 0;
   font-size: 13px;
   line-height: 1.55;
   color: #c9c2b8;
+}
+
+.consent {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin-top: 12px;
+  padding: 10px;
+  border: 1px solid #3a342e;
+  border-radius: 7px;
+  font-size: 11px;
+  line-height: 1.5;
+  color: #c9c2b8;
+  background: #1a1714;
+}
+
+.consent input {
+  margin: 2px 0 0;
+  flex: 0 0 auto;
 }
 
 .popup__actions {

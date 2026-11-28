@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Tenno Ledger Helper</title>
+    <title>Tenno Ledger Helper (Unofficial)</title>
     <link rel="stylesheet" href="popup.css" />
   </head>
   <body>
@@ -16,9 +16,19 @@
         </div>
       </header>
 
+      <p class="popup__unofficial">Unofficial companion · not affiliated with Digital Extremes</p>
+
       <p id="message" class="popup__message">
         Open Tenno Ledger in this tab, then enable the helper on this site.
       </p>
+
+      <label id="consent-row" class="consent" hidden>
+        <input id="consent" type="checkbox" />
+        <span>
+          I understand this reads my public <code>gid</code> identifier and fetches my public profile from
+          warframe.com. It never reads my password or session cookies.
+        </span>
+      </label>
 
       <div class="popup__actions">
         <button id="enable" type="button" class="button button--primary" hidden>Enable on this site</button>
@@ -26,8 +36,8 @@
       </div>
 
       <p class="popup__hint">
-        The helper reads only the public <code>gid</code> cookie and fetches the public profile. It never reads
-        session, remember-me, or XSRF cookies, and it cannot read your inventory.
+        The profile response goes only to the Tenno Ledger tab you enable. No developer server, analytics, or
+        storage. The helper cannot read your inventory.
       </p>
     </main>
     <script src="popup.js"></script>

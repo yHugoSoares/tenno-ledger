@@ -39,7 +39,7 @@ async function fetchProfileForUser() {
       ok: false,
       kind: 'not-logged-in',
       message:
-        'No gid cookie was found. Log in at warframe.com in this browser, then try again. The helper never reads session, remember-me, or XSRF cookies.',
+        'No gid cookie was found. Make sure you already have a warframe.com session in this browser, then try again. The helper never asks for your password and never reads session, remember-me, or XSRF cookies.',
     };
   }
 
