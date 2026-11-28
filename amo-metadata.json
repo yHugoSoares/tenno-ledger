@@ -1,0 +1,12 @@
+{
+  "summary": {
+    "en-US": "Load your public Warframe profile into Tenno Ledger without copy/paste. Reads only the public gid cookie."
+  },
+  "categories": ["games-entertainment"],
+  "homepage": {
+    "en-US": "https://github.com/yHugoSoares/tenno-ledger"
+  },
+  "version": {
+    "license": "MIT"
+  }
+}

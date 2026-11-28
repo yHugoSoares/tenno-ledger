@@ -294,7 +294,7 @@ Dockerfile          multi-stage: Node build → Caddy runtime
 * Settings → **Delete my data** removes the cached profile, manual progress,
   overrides, theme, and the IndexedDB item cache.
 
-The full statement lives on `/about#privacy`.
+The full statement lives on `/about#privacy` and in [PRIVACY.md](PRIVACY.md).
 
 ---
 
