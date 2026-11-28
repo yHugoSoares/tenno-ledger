@@ -1,3 +1,8 @@
+const api =
+  typeof globalThis.browser?.runtime?.getBrowserInfo === 'function'
+    ? globalThis.browser
+    : globalThis.chrome;
+
 const statusEl = document.getElementById('status');
 const messageEl = document.getElementById('message');
 const enableButton = document.getElementById('enable');
@@ -32,13 +37,13 @@ function setView({ status, message, mode }) {
 }
 
 async function getActiveTab() {
-  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  const [tab] = await api.tabs.query({ active: true, currentWindow: true });
   return tab;
 }
 
 async function isTennoLedger(tabId) {
   try {
-    const results = await chrome.scripting.executeScript({
+    const results = await api.scripting.executeScript({
       target: { tabId },
       func: () => document.querySelector('meta[name="tenno-ledger-app"]')?.content === '1',
     });
@@ -49,7 +54,7 @@ async function isTennoLedger(tabId) {
 }
 
 async function isRegistered(scriptId) {
-  const scripts = await chrome.scripting.getRegisteredContentScripts();
+  const scripts = await api.scripting.getRegisteredContentScripts();
   return scripts.some((script) => script.id === scriptId);
 }
 
@@ -59,7 +64,7 @@ async function enableOnSite() {
 
   let granted = false;
   try {
-    granted = await chrome.permissions.request({ origins: [state.pattern] });
+    granted = await api.permissions.request({ origins: [state.pattern] });
   } catch {
     granted = false;
   }
@@ -84,10 +89,9 @@ async function enableOnSite() {
 
   try {
     if (await isRegistered(state.scriptId)) {
-      await chrome.scripting.updateContentScripts([registration]);
-    } else {
-      await chrome.scripting.registerContentScripts([registration]);
+      await api.scripting.unregisterContentScripts({ ids: [state.scriptId] });
     }
+    await api.scripting.registerContentScripts([registration]);
   } catch (error) {
     setView({
       status: 'Could not connect',
@@ -101,7 +105,7 @@ async function enableOnSite() {
 
   // Also inject into the already-open tab so the user does not need to reload.
   try {
-    await chrome.scripting.executeScript({ target: { tabId: state.tabId }, files: ['content.js'] });
+    await api.scripting.executeScript({ target: { tabId: state.tabId }, files: ['content.js'] });
   } catch {
     // The script is registered for future loads either way.
   }
@@ -117,12 +121,12 @@ async function disableOnSite() {
   if (!state.pattern) return;
   disableButton.disabled = true;
   try {
-    await chrome.scripting.unregisterContentScripts({ ids: [state.scriptId] });
+    await api.scripting.unregisterContentScripts({ ids: [state.scriptId] });
   } catch {
     // Already gone.
   }
   try {
-    await chrome.permissions.remove({ origins: [state.pattern] });
+    await api.permissions.remove({ origins: [state.pattern] });
   } catch {
     // Already gone.
   }
@@ -132,7 +136,7 @@ async function disableOnSite() {
     mode: 'enable',
   });
   try {
-    await chrome.tabs.reload(state.tabId);
+    await api.tabs.reload(state.tabId);
   } catch {
     // Tab may have closed.
   }
@@ -182,7 +186,7 @@ async function initInner() {
   }
 
   const registered = await isRegistered(state.scriptId);
-  const permitted = await chrome.permissions.contains({ origins: [state.pattern] });
+  const permitted = await api.permissions.contains({ origins: [state.pattern] });
 
   if (registered && permitted) {
     setView({

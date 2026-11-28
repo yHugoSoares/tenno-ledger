@@ -6,6 +6,7 @@
   "description": "A free, open-source Warframe mastery tracker. Unofficial fan project.",
   "license": "MIT",
   "scripts": {
+    "predev": "node scripts/package-extension.mjs",
     "dev": "vite",
     "prebuild": "node scripts/package-extension.mjs",
     "build": "tsc --noEmit -p tsconfig.json && vite build",

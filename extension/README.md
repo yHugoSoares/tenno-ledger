@@ -1,6 +1,6 @@
 # Tenno Ledger Helper
 
-An optional Chromium extension that removes the copy/paste step from Tenno Ledger.
+An optional browser extension for Chrome / Edge / Brave / Opera and Firefox. It removes the copy/paste step from Tenno Ledger.
 
 > Unofficial fan project. Not affiliated with, endorsed by, or sponsored by Digital Extremes.
 
@@ -21,14 +21,22 @@ It does **not** read `session`, `remember-me`, or `XSRF` cookies, and it never s
 | ❌ Bypasses DE throttling | The request still comes from your IP. The app keeps its 12-hour cache. |
 | ❌ Logs in for you | You must already be logged in at `warframe.com` in the same browser profile. |
 
-## Install (Chrome, Edge, Brave, Opera)
+## Build the downloads
 
-1. Download `tenno-ledger-helper.zip` from the deployed site (`/downloads/tenno-ledger-helper.zip`) or build it:
+```bash
+npm run package:extension
+```
 
-   ```bash
-   npm run package:extension
-   ```
+This writes:
 
+- `public/downloads/tenno-ledger-helper-chrome.zip`
+- `public/downloads/tenno-ledger-helper-firefox.zip`
+
+Both contain the same scripts. The only difference is `manifest.json`: Chrome uses a service worker, Firefox uses a background script and includes the Gecko add-on ID.
+
+## Install on Chrome, Edge, Brave, or Opera
+
+1. Download `tenno-ledger-helper-chrome.zip` from the deployed site or build it with the command above.
 2. Unzip it. You should see `manifest.json`, `background.js`, `content.js`, `popup.html`, and `icons/`.
 3. Open `chrome://extensions` (or `edge://extensions`, `brave://extensions`).
 4. Turn on **Developer mode**.
@@ -37,6 +45,16 @@ It does **not** read `session`, `remember-me`, or `XSRF` cookies, and it never s
 7. Log in at `warframe.com` in the same browser. Return to Tenno Ledger and press **Load my profile**.
 
 Chrome will warn that the extension is unpacked. That is expected; it is not on the Chrome Web Store.
+
+## Install on Firefox
+
+1. Download `tenno-ledger-helper-firefox.zip` and unzip it. Firefox 142 or newer is required.
+2. Open `about:debugging#/runtime/this-firefox`.
+3. Choose **Load Temporary Add-on** and select `manifest.json` in the unzipped folder.
+4. Open Tenno Ledger, click the helper icon, and choose **Enable on this site**.
+5. Log in at `warframe.com` in the same browser. Return to Tenno Ledger and press **Load my profile**.
+
+Temporary add-ons disappear when Firefox restarts. A permanent install must be signed through addons.mozilla.org, or loaded in a developer build with signature checks disabled. The source is here if you want to sign your own build.
 
 ## Permissions
 
@@ -52,10 +70,16 @@ The helper stores nothing. It has no analytics, no remote configuration, and no 
 ## Remove it
 
 - Open the helper popup and choose **Disable on this site**, or
-- Open `chrome://extensions`, find **Tenno Ledger Helper**, and choose **Remove**.
+- Chrome: open `chrome://extensions`, find **Tenno Ledger Helper**, and choose **Remove**.
+- Firefox: open `about:addons`, find **Tenno Ledger Helper**, and choose **Remove**.
 
 ## Development
 
-The extension is plain JavaScript with no build step. Edit the files and press the reload button on `chrome://extensions`.
+The extension is plain JavaScript with no build step. Edit the shared files, then:
+
+- Chrome: reload the extension on `chrome://extensions`.
+- Firefox: reload the temporary add-on on `about:debugging#/runtime/this-firefox`.
+
+`manifest.json` is the Chrome manifest. `manifest.firefox.json` is the Firefox manifest. `npm run package:extension` produces both zips. `npx web-ext lint` can validate the Firefox build.
 
 If you change the page-side channel or message names, keep them in sync with `src/lib/extension.ts`.

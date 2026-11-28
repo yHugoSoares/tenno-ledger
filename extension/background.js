@@ -1,19 +1,26 @@
-// Tenno Ledger Helper — service worker.
+// Tenno Ledger Helper — background script (service worker on Chrome, event page on Firefox).
 //
-// This worker does exactly two things:
+// It does exactly two things:
 //   1. Reads the public `gid` cookie from warframe.com (never session/remember-me/XSRF).
 //   2. Fetches the public profile JSON, which the page cannot read because of CORS.
 //
 // The fetched data is returned to the Tenno Ledger tab only. Nothing is stored,
 // logged, or sent anywhere else.
 
+// Firefox exposes promise-based `browser.*`; Chromium's `browser` shim (148+)
+// is not guaranteed to cover every API, so prefer `chrome.*` there.
+const api =
+  typeof globalThis.browser?.runtime?.getBrowserInfo === 'function'
+    ? globalThis.browser
+    : globalThis.chrome;
+
 const PROFILE_ENDPOINT = 'https://api.warframe.com/cdn/getProfileViewingData.php';
 const GID_PATTERN = /^[a-f0-9]{24}$/i;
 const REQUEST_TIMEOUT_MS = 30_000;
 
-chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+api.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message?.type !== 'TENNO_LEDGER_FETCH_PROFILE') return undefined;
-  if (sender.id !== chrome.runtime.id) return undefined;
+  if (sender.id !== api.runtime.id) return undefined;
 
   fetchProfileForUser().then(sendResponse, (error) => {
     sendResponse({
@@ -105,7 +112,7 @@ async function readGid() {
   const urls = ['https://www.warframe.com/', 'https://warframe.com/'];
   for (const url of urls) {
     try {
-      const cookie = await chrome.cookies.get({ url, name: 'gid' });
+      const cookie = await api.cookies.get({ url, name: 'gid' });
       const value = cookie?.value?.trim();
       if (value && GID_PATTERN.test(value)) return value.toLowerCase();
     } catch {

@@ -1,14 +1,21 @@
-// Bridge between the Tenno Ledger page and the extension service worker.
+// Bridge between the Tenno Ledger page and the extension background.
 //
-// The page posts a window message; this content script relays it to the worker
-// and posts the answer back. It never reads the DOM or any cookies itself.
+// The page posts a window message; this content script relays it to the
+// background and posts the answer back. It never reads the DOM or any cookies
+// itself.
 
 (() => {
   if (globalThis.__tennoLedgerHelperInstalled) return;
   globalThis.__tennoLedgerHelperInstalled = true;
 
+  // Content scripts do not get runtime.getBrowserInfo, so detect the
+  // promise-based namespace by the messaging method we actually use.
+  const api =
+    typeof globalThis.browser?.runtime?.sendMessage === 'function'
+      ? globalThis.browser
+      : globalThis.chrome;
   const CHANNEL = 'tenno-ledger-helper';
-  const version = chrome.runtime.getManifest().version;
+  const version = api.runtime.getManifest().version;
 
   function reply(payload) {
     window.postMessage({ channel: CHANNEL, source: 'extension', ...payload }, window.location.origin);
@@ -30,7 +37,7 @@
       const requestId = typeof data.requestId === 'string' ? data.requestId.slice(0, 64) : '';
       if (!requestId) return;
 
-      chrome.runtime
+      api.runtime
         .sendMessage({ type: 'TENNO_LEDGER_FETCH_PROFILE' })
         .then((response) => reply({ type: 'PROFILE_RESULT', requestId, response }))
         .catch((error) => {

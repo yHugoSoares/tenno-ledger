@@ -1,8 +1,12 @@
 #!/usr/bin/env node
-// Builds public/downloads/tenno-ledger-helper.zip without external tools or
-// dependencies, so the static site can offer the extension as a download.
+// Builds the Chrome and Firefox downloads for the optional helper extension
+// without external tools or dependencies.
 //
 // Usage: npm run package:extension
+//
+// Outputs:
+//   public/downloads/tenno-ledger-helper-chrome.zip
+//   public/downloads/tenno-ledger-helper-firefox.zip
 
 import { readdir, readFile, mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -12,7 +16,11 @@ import { deflateRawSync } from 'node:zlib';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const sourceDir = path.join(root, 'extension');
 const outputDir = path.join(root, 'public', 'downloads');
-const outputFile = path.join(outputDir, 'tenno-ledger-helper.zip');
+
+const TARGETS = [
+  { name: 'chrome', manifest: 'manifest.json' },
+  { name: 'firefox', manifest: 'manifest.firefox.json' },
+];
 
 const CRC_TABLE = new Uint32Array(256);
 for (let index = 0; index < 256; index += 1) {
@@ -84,52 +92,64 @@ function centralHeader({ name, crc, compressedSize, uncompressedSize, offset }) 
   return Buffer.concat([header, nameBuffer]);
 }
 
-const files = await collectFiles(sourceDir);
-const localParts = [];
-const centralParts = [];
-let offset = 0;
+function buildZip(entries) {
+  const localParts = [];
+  const centralParts = [];
+  let offset = 0;
 
-for (const file of files) {
-  const data = await readFile(file.absolute);
-  const compressed = deflateRawSync(data, { level: 9 });
-  const crc = crc32(data);
-  const name = file.name.split(path.sep).join('/');
+  for (const entry of entries) {
+    const compressed = deflateRawSync(entry.data, { level: 9 });
+    const crc = crc32(entry.data);
 
-  const local = localHeader({
-    name,
-    crc,
-    compressedSize: compressed.length,
-    uncompressedSize: data.length,
-  });
-  localParts.push(local, compressed);
-
-  centralParts.push(
-    centralHeader({
-      name,
+    const local = localHeader({
+      name: entry.name,
       crc,
       compressedSize: compressed.length,
-      uncompressedSize: data.length,
-      offset,
-    }),
-  );
-  offset += local.length + compressed.length;
+      uncompressedSize: entry.data.length,
+    });
+    localParts.push(local, compressed);
+
+    centralParts.push(
+      centralHeader({
+        name: entry.name,
+        crc,
+        compressedSize: compressed.length,
+        uncompressedSize: entry.data.length,
+        offset,
+      }),
+    );
+    offset += local.length + compressed.length;
+  }
+
+  const central = Buffer.concat(centralParts);
+  const end = Buffer.alloc(22);
+  end.writeUInt32LE(0x06054b50, 0);
+  end.writeUInt16LE(0, 4);
+  end.writeUInt16LE(0, 6);
+  end.writeUInt16LE(entries.length, 8);
+  end.writeUInt16LE(entries.length, 10);
+  end.writeUInt32LE(central.length, 12);
+  end.writeUInt32LE(offset, 16);
+  end.writeUInt16LE(0, 20);
+
+  return Buffer.concat([...localParts, central, end]);
 }
 
-const central = Buffer.concat(centralParts);
-const end = Buffer.alloc(22);
-end.writeUInt32LE(0x06054b50, 0);
-end.writeUInt16LE(0, 4);
-end.writeUInt16LE(0, 6);
-end.writeUInt16LE(files.length, 8);
-end.writeUInt16LE(files.length, 10);
-end.writeUInt32LE(central.length, 12);
-end.writeUInt32LE(offset, 16);
-end.writeUInt16LE(0, 20);
+const files = await collectFiles(sourceDir);
+const shared = [];
+for (const file of files) {
+  if (file.name === 'manifest.json' || file.name === 'manifest.firefox.json') continue;
+  shared.push({ name: file.name.split(path.sep).join('/'), data: await readFile(file.absolute) });
+}
 
-const archive = Buffer.concat([...localParts, central, end]);
 await mkdir(outputDir, { recursive: true });
-await writeFile(outputFile, archive);
 
-console.log(
-  `Wrote ${path.relative(root, outputFile)} (${files.length} files, ${(archive.length / 1024).toFixed(1)} KiB)`,
-);
+for (const target of TARGETS) {
+  const manifest = await readFile(path.join(sourceDir, target.manifest));
+  const archive = buildZip([...shared, { name: 'manifest.json', data: manifest }]);
+  const outputFile = path.join(outputDir, `tenno-ledger-helper-${target.name}.zip`);
+  await writeFile(outputFile, archive);
+  console.log(
+    `Wrote ${path.relative(root, outputFile)} (${(archive.length / 1024).toFixed(1)} KiB)`,
+  );
+}

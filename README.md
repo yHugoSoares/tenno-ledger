@@ -55,7 +55,7 @@ npm run test           # vitest run (84 unit tests)
 npm run test:watch     # vitest in watch mode
 npm run sync:items     # refresh public/data/items.json + .gz
 npm run sync:mission-data # refresh src/data/node-mastery.json
-npm run package:extension # build public/downloads/tenno-ledger-helper.zip
+npm run package:extension # build both browser downloads
 ```
 
 `sync:items` accepts flags if you need a different source or destination:
@@ -93,13 +93,15 @@ for the same period, so the endpoint is never hammered.
 
 ### Optional browser helper
 
-The three copy/paste steps always work. On Chromium browsers you can skip them with
-the small helper in `extension/`:
+The three copy/paste steps always work. You can skip them with the helper in
+`extension/` on Chrome / Edge / Brave / Opera, and on Firefox 142+:
 
-1. `npm run package:extension` (or download `/downloads/tenno-ledger-helper.zip`
-   from a built site) and unzip it.
-2. Open `chrome://extensions`, enable **Developer mode**, choose **Load unpacked**,
-   and select the unzipped folder.
+1. `npm run package:extension` (or download the Chrome or Firefox zip from a built
+   site) and unzip it.
+2. Chrome: open `chrome://extensions`, enable **Developer mode**, choose
+   **Load unpacked**, and select the unzipped folder.
+   Firefox: open `about:debugging#/runtime/this-firefox`, choose
+   **Load Temporary Add-on**, and select `manifest.json` in the unzipped folder.
 3. Open Tenno Ledger, click the helper icon, and choose **Enable on this site**.
 4. Log in at `warframe.com` in the same browser, return to the tab, and press
    **Load my profile**.
@@ -114,8 +116,10 @@ companion that reads the game process, which is outside this project. The helper
 does not bypass DE's throttling either: the request still comes from your IP and
 the 12-hour cache still applies.
 
-Because it is loaded unpacked, Chrome shows a developer-mode warning. It is not on
-the Chrome Web Store.
+Because the Chrome build is loaded unpacked, Chrome shows a developer-mode warning.
+It is not on the Chrome Web Store. Firefox temporary add-ons are removed when the
+browser restarts; a permanent Firefox install has to be signed through
+addons.mozilla.org.
 
 ### Per-item overrides
 
@@ -266,7 +270,7 @@ src/
   components/   layout, header/footer, settings, item grid, charts, states
   pages/        landing, profile, about/privacy, 404
   fixtures/     demo profile + deterministic test data
-extension/      optional Chromium helper (plain MV3, no build step)
+extension/      optional Chrome/Firefox helper (plain MV3, no build step)
 scripts/
   sync-items.mjs  WFCD mirror builder (no DE endpoints)
   package-extension.mjs  zip the helper for /downloads/
@@ -317,7 +321,7 @@ oversized links, player ID validation, and the optional extension bridge.
 | *The browser could not reach the endpoint* | Usually CORS. Paste the profile JSON instead. |
 | *Could not find an XPInfo array* | The response was an error page or a changed format. Open *Technical details* to see the keys that were returned. |
 | *Could not load the Warframe item database* | The mirror and the GitHub fallback both failed and there is no cached copy. Retry, or run `npm run sync:items`. |
-| Helper button does not appear | Open the helper popup, choose *Enable on this site*, then reload. Chromium only; the tab must be the built app. |
+| Helper button does not appear | Open the helper popup, choose *Enable on this site*, then reload. Chrome/Edge/Brave and Firefox 142+ only; the tab must be the built app. |
 | *No gid cookie was found* | Log in at `warframe.com` in the same browser profile, then retry. The helper never needs your password. |
 | Demo button disabled | Item data is still loading, or it failed to load. |
 | MR is lower than in-game | Add junctions, intrinsic ranks, and Star Chart points in Settings. |

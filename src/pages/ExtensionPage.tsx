@@ -13,17 +13,24 @@ export function ExtensionPage() {
       <p className="kicker">Optional</p>
       <h1 className="mt-2 text-3xl font-semibold">Browser helper</h1>
       <p className="mt-4 text-base leading-7 text-muted">
-        The helper is a small Chromium extension that skips the copy/paste step. It reads only your public{' '}
-        <code>gid</code> cookie and fetches the same public profile the site already uses.
+        The helper is a small extension for Chromium browsers and Firefox. It skips the copy/paste step, reads only
+        your public <code>gid</code> cookie, and fetches the same public profile the site already uses.
       </p>
 
       <div className="mt-6 flex flex-wrap gap-3">
         <a
-          href="/downloads/tenno-ledger-helper.zip"
+          href="/downloads/tenno-ledger-helper-chrome.zip"
           download
           className={buttonClasses('primary', 'md')}
         >
-          Download helper (.zip)
+          Chrome / Edge / Brave (.zip)
+        </a>
+        <a
+          href="/downloads/tenno-ledger-helper-firefox.zip"
+          download
+          className={buttonClasses('primary', 'md')}
+        >
+          Firefox (.zip)
         </a>
         <a
           href={`${githubUrl}/tree/main/extension`}
@@ -37,12 +44,11 @@ export function ExtensionPage() {
 
       <div className="mt-10 space-y-10">
         <section>
-          <h2 className="text-xl font-semibold">Install</h2>
+          <h2 className="text-xl font-semibold">Install on Chrome, Edge, Brave, or Opera</h2>
           <ol className="mt-4 list-decimal space-y-2 pl-5 text-sm leading-6 text-muted">
-            <li>Download and unzip the helper.</li>
+            <li>Download and unzip the Chrome/Edge build.</li>
             <li>
-              Open <code>chrome://extensions</code> (or the equivalent in Edge, Brave, or Opera) and turn on{' '}
-              <strong>Developer mode</strong>.
+              Open <code>chrome://extensions</code> (or the equivalent) and turn on <strong>Developer mode</strong>.
             </li>
             <li>
               Choose <strong>Load unpacked</strong> and select the unzipped folder.
@@ -57,6 +63,32 @@ export function ExtensionPage() {
           </ol>
           <p className="mt-4 text-sm leading-6 text-muted">
             Chrome warns that the extension is unpacked. That is expected: it is not on the Chrome Web Store.
+          </p>
+        </section>
+
+        <section>
+          <h2 className="text-xl font-semibold">Install on Firefox</h2>
+          <ol className="mt-4 list-decimal space-y-2 pl-5 text-sm leading-6 text-muted">
+            <li>Download and unzip the Firefox build. Firefox 142 or newer is required.</li>
+            <li>
+              Open <code>about:debugging#/runtime/this-firefox</code>.
+            </li>
+            <li>
+              Choose <strong>Load Temporary Add-on</strong> and select <code>manifest.json</code> in the unzipped
+              folder.
+            </li>
+            <li>
+              Open Tenno Ledger, click the helper icon, and choose <strong>Enable on this site</strong>.
+            </li>
+            <li>
+              Log in at <code>warframe.com</code> in the same browser, return here, and press{' '}
+              <strong>Load my profile</strong>.
+            </li>
+          </ol>
+          <p className="mt-4 text-sm leading-6 text-muted">
+            Temporary add-ons are removed when Firefox restarts. A permanent install has to be signed through
+            addons.mozilla.org, or loaded in a developer build with signature checks disabled. The source is in the
+            repository if you want to sign your own build.
           </p>
         </section>
 
