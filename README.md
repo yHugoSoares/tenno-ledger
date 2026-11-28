@@ -51,10 +51,11 @@ Other scripts:
 npm run build          # type-check, then build to dist/
 npm run preview        # serve dist/ locally
 npm run typecheck      # tsc --noEmit
-npm run test           # vitest run (65 unit tests)
+npm run test           # vitest run (84 unit tests)
 npm run test:watch     # vitest in watch mode
 npm run sync:items     # refresh public/data/items.json + .gz
 npm run sync:mission-data # refresh src/data/node-mastery.json
+npm run package:extension # build public/downloads/tenno-ledger-helper.zip
 ```
 
 `sync:items` accepts flags if you need a different source or destination:
@@ -89,6 +90,32 @@ in IndexedDB.
 
 A successful browser fetch is cached for **12 hours** and direct fetches are locked
 for the same period, so the endpoint is never hammered.
+
+### Optional browser helper
+
+The three copy/paste steps always work. On Chromium browsers you can skip them with
+the small helper in `extension/`:
+
+1. `npm run package:extension` (or download `/downloads/tenno-ledger-helper.zip`
+   from a built site) and unzip it.
+2. Open `chrome://extensions`, enable **Developer mode**, choose **Load unpacked**,
+   and select the unzipped folder.
+3. Open Tenno Ledger, click the helper icon, and choose **Enable on this site**.
+4. Log in at `warframe.com` in the same browser, return to the tab, and press
+   **Load my profile**.
+
+The helper reads **only the public `gid` cookie**, then fetches the same public
+profile the page already uses. It never reads `session`, `remember-me`, or `XSRF`
+cookies, stores nothing, and sends nothing to this site.
+
+It also **cannot read your inventory**. Warframe's inventory endpoint requires a
+nonce held by the running game client, not a website login; that needs a desktop
+companion that reads the game process, which is outside this project. The helper
+does not bypass DE's throttling either: the request still comes from your IP and
+the 12-hour cache still applies.
+
+Because it is loaded unpacked, Chrome shows a developer-mode warning. It is not on
+the Chrome Web Store.
 
 ### Per-item overrides
 
@@ -239,8 +266,10 @@ src/
   components/   layout, header/footer, settings, item grid, charts, states
   pages/        landing, profile, about/privacy, 404
   fixtures/     demo profile + deterministic test data
+extension/      optional Chromium helper (plain MV3, no build step)
 scripts/
   sync-items.mjs  WFCD mirror builder (no DE endpoints)
+  package-extension.mjs  zip the helper for /downloads/
 Caddyfile         static hosting + SPA fallback + security headers
 docker-compose.yml  web + data-sync
 Dockerfile          multi-stage: Node build → Caddy runtime
@@ -255,6 +284,9 @@ Dockerfile          multi-stage: Node build → Caddy runtime
 * The only network calls from the page are: same-origin assets, the WFCD item
   mirror (or GitHub raw fallback), `cdn.warframestat.us` images, and — only if you
   press the button — `api.warframe.com`.
+* The optional helper extension talks only to `warframe.com` (to read the public
+  `gid`) and `api.warframe.com` (to fetch the public profile). It does not contact
+  any Tenno Ledger server and does not read login cookies.
 * Settings → **Delete my data** removes the cached profile, manual progress,
   overrides, theme, and the IndexedDB item cache.
 
@@ -268,11 +300,11 @@ The full statement lives on `/about#privacy`.
 npm test
 ```
 
-65 unit tests cover quadratic affinity thresholds, rank-40 and Necramech caps,
+84 unit tests cover quadratic affinity thresholds, rank-40 and Necramech caps,
 mission and junction mastery, intrinsic parsing, overrides, manual points, item
 classification, profile parsing (including nested and malformed responses), fetch
 failure mapping (403/409/429, CORS, non-JSON), share encode/decode round-trips,
-oversized links, and player ID validation.
+oversized links, player ID validation, and the optional extension bridge.
 
 ---
 
@@ -285,6 +317,8 @@ oversized links, and player ID validation.
 | *The browser could not reach the endpoint* | Usually CORS. Paste the profile JSON instead. |
 | *Could not find an XPInfo array* | The response was an error page or a changed format. Open *Technical details* to see the keys that were returned. |
 | *Could not load the Warframe item database* | The mirror and the GitHub fallback both failed and there is no cached copy. Retry, or run `npm run sync:items`. |
+| Helper button does not appear | Open the helper popup, choose *Enable on this site*, then reload. Chromium only; the tab must be the built app. |
+| *No gid cookie was found* | Log in at `warframe.com` in the same browser profile, then retry. The helper never needs your password. |
 | Demo button disabled | Item data is still loading, or it failed to load. |
 | MR is lower than in-game | Add junctions, intrinsic ranks, and Star Chart points in Settings. |
 | `docker compose` complains about `DOMAIN` | Copy `.env.example` to `.env` and set `DOMAIN`. |

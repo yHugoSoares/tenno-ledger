@@ -1,7 +1,12 @@
 import { useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useCooldown } from '@/hooks/useCooldown';
+import { useExtensionBridge } from '@/hooks/useExtensionBridge';
 import { PROFILE_ENDPOINT } from '@/lib/constants';
+import {
+  fetchProfileViaExtension,
+  type ExtensionProfileFailureKind,
+} from '@/lib/extension';
 import { formatCooldown } from '@/lib/format';
 import { formatMasteryRank } from '@/lib/mastery';
 import { detectInputKind, isValidPlayerId, normalizePlayerId, playerIdHint } from '@/lib/id';
@@ -38,6 +43,17 @@ const FAILURE_TITLES: Record<FetchFailureKind | 'parse', string> = {
   parse: 'Could not read that profile',
 };
 
+const EXTENSION_FAILURE_TITLES: Record<ExtensionProfileFailureKind, string> = {
+  'extension-missing': 'The browser helper is not connected',
+  'not-logged-in': 'Log in at warframe.com first',
+  throttled: 'Digital Extremes is limiting requests',
+  'not-found': 'No account matches your gid',
+  upstream: 'The profile service returned an error',
+  timeout: 'The browser helper did not respond',
+  'invalid-response': 'The response was not profile data',
+  'extension-error': 'The browser helper failed',
+};
+
 export function ProfileInput({ onTryDemo, demoDisabled = false }: ProfileInputProps) {
   const { profile, setProfile } = useAppState();
   const { toast } = useToast();
@@ -47,7 +63,9 @@ export function ProfileInput({ onTryDemo, demoDisabled = false }: ProfileInputPr
   const [error, setError] = useState<InputError | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const cooldown = useCooldown(profile?.source === 'fetch' ? profile.fetchedAt : undefined);
+  const extensionStatus = useExtensionBridge();
 
+  const helperReady = extensionStatus === 'available';
   const kind = detectInputKind(value);
   const idValid = kind === 'id' && isValidPlayerId(value);
   const canFetch = idValid && !loading && cooldown <= 0;
@@ -75,15 +93,14 @@ export function ProfileInput({ onTryDemo, demoDisabled = false }: ProfileInputPr
     });
   }
 
-  function handlePaste() {
-    if (!canPaste) return;
-    setError(null);
+  function loadProfileText(text: string, source: 'fetch' | 'paste'): boolean {
     try {
-      const parsed = parseProfileJson(value);
-      const stored = toStoredProfile(parsed, 'paste');
+      const parsed = parseProfileJson(text);
+      const stored = toStoredProfile(parsed, source);
       setProfile(stored);
       toast(`Loaded ${stored.displayName}.`, 'success');
       navigate('/profile');
+      return true;
     } catch (parseError) {
       if (parseError instanceof ProfileParseError) {
         const details = [
@@ -100,7 +117,33 @@ export function ProfileInput({ onTryDemo, demoDisabled = false }: ProfileInputPr
           message: 'The text could not be parsed. Copy the entire response and try again.',
         });
       }
+      return false;
     }
+  }
+
+  function handlePaste() {
+    if (!canPaste) return;
+    setError(null);
+    loadProfileText(value, 'paste');
+  }
+
+  async function handleHelperFetch() {
+    if (loading || cooldown > 0) return;
+    setLoading(true);
+    setError(null);
+
+    const result = await fetchProfileViaExtension();
+    if (!result.ok) {
+      setLoading(false);
+      setError({
+        title: EXTENSION_FAILURE_TITLES[result.kind],
+        message: result.message,
+        details: result.status ? `HTTP ${result.status}` : undefined,
+      });
+      return;
+    }
+
+    if (!loadProfileText(result.body, 'fetch')) setLoading(false);
   }
 
   function handleKeyDown(event: React.KeyboardEvent<HTMLTextAreaElement>) {
@@ -121,6 +164,26 @@ export function ProfileInput({ onTryDemo, demoDisabled = false }: ProfileInputPr
             Open profile
           </Link>
         </p>
+      )}
+
+      {helperReady && (
+        <div className="mb-5 rounded-lg border border-accent/35 bg-accent/5 p-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-sm font-medium">Browser helper connected</p>
+              <p className="mt-1 text-xs leading-5 text-muted">
+                Log in at warframe.com in this browser. Only the public gid cookie is read.
+              </p>
+            </div>
+            <Button onClick={() => void handleHelperFetch()} disabled={loading || cooldown > 0}>
+              {loading
+                ? 'Loading…'
+                : cooldown > 0
+                  ? `Locked for ${formatCooldown(cooldown)}`
+                  : 'Load my profile'}
+            </Button>
+          </div>
+        </div>
       )}
 
       <label htmlFor="profile-input" className="block text-sm font-medium">
@@ -180,7 +243,11 @@ export function ProfileInput({ onTryDemo, demoDisabled = false }: ProfileInputPr
 
       <p className="mt-4 text-xs leading-5 text-muted">
         “Try fetching here” only works when the browser allows it. Opening the response and pasting always works.
-        A successful fetch is cached for 12 hours.
+        A successful fetch is cached for 12 hours. You can skip the copy/paste with the{' '}
+        <Link to="/extension" className="text-accent underline underline-offset-4">
+          optional browser helper
+        </Link>
+        .
       </p>
 
       {error && (

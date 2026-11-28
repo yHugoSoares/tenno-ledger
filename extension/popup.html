@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tenno Ledger Helper</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <main class="popup">
+      <header class="popup__header">
+        <img src="icons/48.png" alt="" width="40" height="40" class="popup__logo" />
+        <div>
+          <h1>Tenno Ledger Helper</h1>
+          <p id="status" class="popup__status" role="status" aria-live="polite">Checking this tab…</p>
+        </div>
+      </header>
+
+      <p id="message" class="popup__message">
+        Open Tenno Ledger in this tab, then enable the helper on this site.
+      </p>
+
+      <div class="popup__actions">
+        <button id="enable" type="button" class="button button--primary" hidden>Enable on this site</button>
+        <button id="disable" type="button" class="button button--ghost" hidden>Disable on this site</button>
+      </div>
+
+      <p class="popup__hint">
+        The helper reads only the public <code>gid</code> cookie and fetches the public profile. It never reads
+        session, remember-me, or XSRF cookies, and it cannot read your inventory.
+      </p>
+    </main>
+    <script src="popup.js"></script>
+  </body>
+</html>

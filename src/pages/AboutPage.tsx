@@ -30,6 +30,13 @@ export function AboutPage() {
             fetch is cached in local storage for 12 hours.
           </li>
           <li>
+            <strong>Optional browser helper.</strong> If you install the helper extension, it reads only the public{' '}
+            <code>gid</code> cookie on warframe.com and fetches the same public profile. It never reads{' '}
+            <code>session</code>, <code>remember-me</code>, or <code>XSRF</code> cookies, stores nothing, and sends
+            nothing to this site. It cannot read your inventory: that endpoint needs a nonce held by the running game
+            client, not a website login.
+          </li>
+          <li>
             <strong>Local storage holds:</strong> the trimmed profile (name, rank, XP per item, mission tags, intrinsic
             ranks), manual values, item overrides, and your theme choice. Delete everything in Settings.
           </li>
@@ -94,6 +101,7 @@ export function AboutPage() {
           </li>
           <li>
             <strong>Profile:</strong> the public profile response from Digital Extremes, read only when you ask for it.
+            The optional browser helper reads the same response; it does not unlock any extra account data.
           </li>
         </ul>
 

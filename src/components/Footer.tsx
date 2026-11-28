@@ -14,6 +14,7 @@ const explore = [
 const project = [
   { to: '/about', label: 'About and privacy' },
   { to: '/about#how-it-works', label: 'How the numbers work' },
+  { to: '/extension', label: 'Browser helper' },
 ];
 
 export function Footer() {

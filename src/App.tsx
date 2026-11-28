@@ -13,6 +13,9 @@ const ProfilePage = lazy(() =>
 const AboutPage = lazy(() =>
   import('@/pages/AboutPage').then((module) => ({ default: module.AboutPage })),
 );
+const ExtensionPage = lazy(() =>
+  import('@/pages/ExtensionPage').then((module) => ({ default: module.ExtensionPage })),
+);
 const InventoryPage = lazy(() =>
   import('@/pages/InventoryPage').then((module) => ({ default: module.InventoryPage })),
 );
@@ -51,6 +54,7 @@ export default function App() {
                 <Route path="crafting" element={<CraftingPage />} />
                 <Route path="relics" element={<RelicsPage />} />
                 <Route path="about" element={<AboutPage />} />
+                <Route path="extension" element={<ExtensionPage />} />
                 <Route path="*" element={<NotFoundPage />} />
               </Route>
             </Routes>
