@@ -58,6 +58,19 @@ Privacy policy: https://github.com/yHugoSoares/tenno-ledger/blob/main/PRIVACY.md
 >
 > Full unminified source: https://github.com/yHugoSoares/tenno-ledger/tree/main/extension
 
+## Reviewer test plan
+
+No Warframe account is needed to verify the consent and permission flow.
+
+1. Install the build and open the popup on a Tenno Ledger tab.
+2. The consent checkbox is unchecked and **Enable on this site** is disabled.
+3. Tick the checkbox and enable. The browser's optional-permission prompt names only that origin.
+4. The extension registers the bridge only for that origin; **Disable on this site** removes it and the permission.
+5. The app shows the helper panel only after the content script answers a `PING`; no other site is touched.
+6. With no warframe.com session, **Load my profile** returns “No gid cookie was found” and makes no profile request.
+7. With a session, `background.js` reads only `gid` via `api.cookies.get`, fetches the public profile from `api.warframe.com`, and returns it to the enabled tab. No request goes to a developer server.
+8. Inspect `background.js`, `content.js`, and `popup.js`; the package is unminified and has no remote code, `eval`, analytics, or storage.
+
 ## Appeal note
 
 If appealing the earlier decision, use the link in the AMO email and include:
